@@ -48,6 +48,7 @@ function frame(t) {
   const fp = Math.min(1, Math.max(0, (t - RUN) / FLY));
   for (let i = 0; i <= 24 * fp; i++) arc.push(fly(i / 24).map(n => n.toFixed(1)).join(' '));
   const s = t - RUN - FLY, sand = s > 0 && s < .8 ? burst.map(([a, v, r]) => `<circle cx="${mark + Math.cos(a) * v * s * u * 1.5}" cy="${Math.min(gy + 4, gy - Math.sin(a) * v * s * u * 1.5 + 260 * u * s * s)}" r="${r * u}" fill="#c4ac7c"/>`).join('') : '';
+  $('#world').removeAttribute('transform');
   $('#move').innerHTML = `${arc.length > 1 ? `<path d="M${arc.join('L')}" fill="none" stroke="#1c4fc4" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>` : ''}
     <ellipse cx="${x}" cy="${gy + 3}" rx="${20 * u}" ry="${3 * u}" fill="#0c1836" opacity="${Math.max(.08, .26 - (gy - y - 50 * u) / 400)}"/>${s >= 0 ? `<path d="M${mark} ${gy - 6}V${gy + 34}" stroke="#1c4fc4" stroke-width="4"/>` : ''}${man(q, x, y)}${sand}`;
   $('#dist').textContent = d.toFixed(2) + ' m';
@@ -59,7 +60,8 @@ function build() {
   H = Math.round(110 * u * 1.62 + 62); gy = H - 46;
   scene.setAttribute('viewBox', `0 0 ${W} ${H}`); scene.style.height = H + 'px';
   const ticks = Array.from({ length: 81 }, (_, i) => `<path d="M${x0 + i * ppm / 10} ${gy + 12}v${i % 10 ? 6 : 14}" stroke="#0c1836" stroke-width="${i % 10 ? 1 : 2.5}"/>${i % 10 ? '' : `<text x="${x0 + i * ppm / 10}" y="${gy + 42}" text-anchor="middle">${i / 10}${i === 80 ? ' m' : ''}</text>`}`).join('');
-  scene.innerHTML = `<rect y="${gy}" width="${x0}" height="12" fill="#1c4fc4"/><rect x="${x0}" y="${gy}" width="${W - x0}" height="12" fill="#d3bd91"/><path d="M0 ${gy + 12}H${W}" stroke="#0c1836" stroke-width="2.5"/><rect x="${x0 - 9}" y="${gy - 1}" width="9" height="14" fill="#fff" stroke="#0c1836" stroke-width="2"/>${ticks}<g id="move"></g>`;
+  const stripes = Array.from({ length: 40 }, (_, i) => `<rect x="${x0 - (i + 1) * 60 * u}" y="${gy}" width="${8 * u}" height="12" fill="#6f95ea"/>`).join('');
+  scene.innerHTML = `<g id="world"><rect x="-4000" y="${gy}" width="${x0 + 4000}" height="12" fill="#1c4fc4"/>${stripes}<rect x="${x0}" y="${gy}" width="${W - x0}" height="12" fill="#d3bd91"/><path d="M-4000 ${gy + 12}H${W}" stroke="#0c1836" stroke-width="2.5"/><rect x="${x0 - 9}" y="${gy - 1}" width="9" height="14" fill="#fff" stroke="#0c1836" stroke-width="2"/>${ticks}<g id="move"></g></g>`;
 }
 let raf, t0;
 function jump() {
@@ -71,7 +73,7 @@ function jump() {
 const rest = () => { cancelAnimationFrame(raf); build(); frame(calm ? RUN + FLY * .48 : END); $('#dist').textContent = PB + ' m'; };
 rest();
 let wide = W;
-new ResizeObserver(() => { if (scene.clientWidth !== wide) { wide = scene.clientWidth; rest(); } }).observe(scene);
+new ResizeObserver(() => { if (scene.clientWidth !== wide) { wide = scene.clientWidth; stopGame(); rest(); } }).observe(scene);
 if (calm) $('#again').hidden = true;
 else {
   $('#again').onclick = jump;
@@ -79,8 +81,101 @@ else {
   watch.observe(scene);
 }
 
-/* People: one figure per person, standing on rising steps. */
-$('#steps').innerHTML = PEOPLE.map((p, i) => `<div class="step" style="--s:${i}"><div class="crowd" aria-hidden="true">${Array.from({ length: p.n }, (_, k) => `<svg viewBox="0 0 40 60" class="${k >= p.n - p.open ? 'open' : ''}" style="--i:${k}"><use href="#person"/></svg>`).join('')}</div><div class="slab"><h3><b>${p.n}</b> ${p.title.toLowerCase()}</h3><p>${p.text}</p></div></div>`).join('');
+/* The game: tap Run to build speed, then Jump as close to the white board as you can. */
+const say = t => { $('#say').textContent = t; };
+let game, best = 0;
+function stopGame() { game = null; $('#dist + span').textContent = 'Personal best, April 2025'; $('#game').hidden = true; $('#play').hidden = false; $('#again').hidden = calm; }
+function startGame() {
+  cancelAnimationFrame(raf); build(); burst = [];
+  game = { x: x0 - 900 * u, speed: 0, phase: 'ready', ph: 0, last: 0 };
+  $('#game').hidden = false; $('#play').hidden = true; $('#again').hidden = true;
+  say('Tap Run fast to build speed, then tap Jump just before the white board.');
+  $('#run').textContent = 'Run'; $('#dist').textContent = '0.00 m'; $('#dist + span').textContent = 'Your jump';
+  paint(); $('#run').focus({ preventScroll: true });
+}
+const flag = (d, c, label) => `<path d="M${x0 + d * ppm} ${gy - 96 * u}V${gy + 10}" stroke="${c}" stroke-width="3"/><text x="${x0 + d * ppm - 6}" y="${gy - 88 * u}" text-anchor="end" fill="${c}">${label}</text>`;
+function paint() {
+  const g = game; let q, x = g.x, y, dust = '';
+  if (g.phase === 'ready') { q = POSE.stand; y = gy - low(q); q = { ...q, aL: 20, fL: 60, aR: -20, fR: 30 }; }
+  else if (g.phase === 'run') { q = stride(g.ph); y = gy - low(q) - Math.abs(Math.sin(g.ph)) * 3 * u; }
+  else {
+    const p = Math.min(1, g.t / FLY), a = g.land - Math.min(...feet(POSE.land).map(f => f[0])), y1 = gy - low(POSE.take), y2 = gy - low(POSE.land);
+    q = p < .4 ? mix(POSE.take, POSE.hang, p / .4) : p < .55 ? POSE.hang : p < .9 ? mix(POSE.hang, POSE.tuck, (p - .55) / .35) : mix(POSE.tuck, POSE.land, (p - .9) / .1);
+    x = g.x + (a - g.x) * p; y = y1 + (y2 - y1) * p - 4 * p * (1 - p) * .62 * Math.max(ppm, 52);
+    const s = g.t - FLY;
+    if (s > 0 && s < .8) dust = burst.map(([an, v, r]) => `<circle cx="${g.land + Math.cos(an) * v * s * u * 1.5}" cy="${Math.min(gy + 4, gy - Math.sin(an) * v * s * u * 1.5 + 260 * u * s * s)}" r="${r * u}" fill="#c4ac7c"/>`).join('');
+  }
+  const slide = Math.max(0, Math.min(W * .2, x0 * .75) - x);
+  $('#world').setAttribute('transform', `translate(${slide.toFixed(1)} 0)`);
+  $('#move').innerHTML = flag(PB, '#1c4fc4', `My ${PB} m`) + (g.d > 0 && g.phase === 'done' && !g.foul ? flag(Math.min(g.d, 8.2), '#0c1836', '') : '') +
+    `<ellipse cx="${x}" cy="${gy + 3}" rx="${20 * u}" ry="${3 * u}" fill="#0c1836" opacity=".2"/>${man(q, x, y)}${dust}`;
+  $('.speed i').style.transform = `scaleX(${g.speed})`;
+}
+function tick(n) {
+  const g = game; if (!g) return;
+  const dt = Math.min(.05, (n - (g.last || n)) / 1000); g.last = n;
+  if (g.phase === 'run') {
+    g.speed = Math.max(0, g.speed - .42 * dt);
+    const v = (90 + 230 * g.speed) * u; g.x += v * dt; g.ph += v * dt / (17 * u);
+    if (g.x > x0 + 40 * u) return finish('You ran through the board. Tap Jump a little earlier.');
+  } else if (g.phase === 'fly') {
+    g.t += dt;
+    if (!g.foul) $('#dist').textContent = (g.d * Math.min(1, g.t / FLY)).toFixed(2) + ' m';
+    if (g.t > FLY + .8) {
+      if (g.foul) return finish('Foul. Your foot crossed the board, so it doesn’t count.');
+      best = Math.max(best, g.d);
+      const cm = Math.round((g.d - PB) * 100), short = cm > -100 ? `${-cm} cm` : `${(-cm / 100).toFixed(2)} m`;
+      return finish(cm > 0 ? `${g.d.toFixed(2)} m. You beat me by ${cm} cm!` : cm === 0 ? 'A dead tie. Go again?' : `${g.d.toFixed(2)} m, ${short} short of my best.${best > g.d ? ` Your best is ${best.toFixed(2)} m.` : ''}`);
+    }
+  }
+  paint(); raf = requestAnimationFrame(tick);
+}
+function finish(text) { game.phase = 'done'; paint(); $('#dist').textContent = (game.foul || !game.d ? '0.00' : game.d.toFixed(2)) + ' m'; $('#run').textContent = 'Try again'; say(text); }
+function stepUp() {
+  if (!game) return;
+  if (game.phase === 'done') return startGame();
+  if (game.phase === 'ready') { game.phase = 'run'; game.last = 0; raf = requestAnimationFrame(tick); }
+  if (game.phase === 'run') game.speed = Math.min(1, game.speed + .12);
+}
+function leap() {
+  const g = game; if (!g || g.phase !== 'run') return;
+  const gap = (x0 - g.x) / (64 * u);
+  g.foul = gap < -.08; g.d = Math.max(1, 2.5 + 5.7 * g.speed - Math.max(0, gap)); g.phase = 'fly'; g.t = 0;
+  g.land = x0 + Math.min(8.2, g.foul ? 5 : g.d) * ppm;
+  if (g.land < g.x + 40 * u) g.land = g.x + 40 * u;
+  burst = Array.from({ length: 26 }, () => [.35 + Math.random() * 2.3, 50 + Math.random() * 120, 1 + Math.random() * 2]);
+}
+/* Fingers and mice act on press, so fast taps all count. Keyboard presses arrive as clicks with no detail. */
+for (const [id, fn] of [['#run', stepUp], ['#leap', leap]]) {
+  $(id).addEventListener('pointerdown', fn);
+  $(id).addEventListener('click', e => { if (!e.detail) fn(); });
+}
+$('#pit')?.addEventListener('keydown', e => {
+  if (!game || e.repeat) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stepUp(); } else if (e.key === 'ArrowUp') { e.preventDefault(); leap(); }
+});
+$('#play').onclick = startGame;
+$('#quit').onclick = () => { stopGame(); rest(); $('#play').focus({ preventScroll: true }); };
+
+/* Runway across the top: the runner follows the scroll and jumps at Contact. */
+{
+  const svg = $('#runner'), tape = $('.tape'); let queued;
+  const place = () => {
+    queued = 0;
+    const page = document.documentElement, p = Math.min(1, Math.max(0, scrollY / Math.max(1, page.scrollHeight - innerHeight)));
+    tape.style.transform = `scaleX(${p})`;
+    if (calm) return;
+    const keep = u, wide = svg.clientWidth; u = .21;
+    const x = 12 + p * (wide - 34), ground = 25, f = (p - .93) / .06;
+    let q = p > .001 && p < .93 ? stride(x / 6) : POSE.stand, y = ground - low(q);
+    if (f >= 0 && f < 1) { q = f < .4 ? mix(POSE.take, POSE.hang, f / .4) : mix(POSE.hang, POSE.tuck, (f - .4) / .6); y = ground - low(POSE.take) - 4 * f * (1 - f) * 16; }
+    svg.innerHTML = man(q, x, y); u = keep;
+  };
+  const ask = () => { queued ||= requestAnimationFrame(place); };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); place();
+}
+
+/* Awards */
 $('#awards').innerHTML = AWARDS.map(a => `<div><h3>${a.name}</h3><small>Amazon, ${a.when}</small><p>${a.text}</p></div>`).join('');
 
 /* Strengths: each view has its own link, such as nilelove.me/#marketing */
@@ -116,6 +211,7 @@ tabs.addEventListener('keydown', e => {
   e.preventDefault(); show(n, true); $('#tab-' + n).focus();
 });
 function route() {
+  if (location.hash.startsWith('#quick')) return true;
   const id = location.hash.slice(1);
   if (LENSES.some(l => l.id === id)) { show(id, true); $('#work').scrollIntoView(); return true; }
 }
@@ -145,8 +241,18 @@ const sheet = $('#sheet');
 $('#grid').addEventListener('click', e => {
   const c = e.target.closest('.card'); if (!c) return;
   const p = PROJECTS.find(x => x.id === c.dataset.id);
-  $('#body').innerHTML = `<h2>${p.title}</h2><a class="btn" href="https://nilelove.me/${p.id}.pdf" target="_blank" rel="noopener">Open the PDF (${p.size})</a>${p.body}`;
-  sheet.showModal(); sheet.scrollTop = 0;
+  $('#body').innerHTML = `<h2>${p.title}</h2><div class="pills story" role="tablist" aria-label="Project story"><i></i>${['Problem', 'What I did', 'Outcome'].map((t, i) => `<button role="tab" data-id="${i}" aria-controls="told">${t}</button>`).join('')}</div>
+    <div id="told" role="tabpanel" aria-live="polite"></div>
+    <div class="cta"><button class="btn dark" id="more">Next</button><a class="btn" href="https://nilelove.me/${p.id}.pdf" target="_blank" rel="noopener">Open the PDF (${p.size})</a></div>
+    <details><summary>Read the full summary</summary>${p.body}</details>`;
+  const box = $('.story'), turn = n => {
+    pick(box, String(n)); box.dataset.at = n;
+    $('#told').innerHTML = `<p>${p.story[n]}</p>`; $('#more').hidden = n > 1;
+  };
+  box.onclick = e => { const b = e.target.closest('button'); if (b) turn(+b.dataset.id); };
+  box.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (+box.dataset.at + d + 3) % 3; turn(n); box.querySelectorAll('button')[n].focus(); } };
+  $('#more').onclick = () => { const n = +box.dataset.at + 1; turn(n); if (n > 1) box.querySelectorAll('button')[n].focus(); };
+  sheet.showModal(); sheet.scrollTop = 0; turn(0);
 });
 $('#shut').onclick = () => sheet.close();
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
@@ -157,12 +263,24 @@ $('#marks').innerHTML = MARKS.map(([m, d]) => `<div><b>${m.toFixed(2)} m</b><spa
 /* Off the clock: posters and covers. A drawn title card shows if an image is missing. */
 const shelf = $('#shelf'), shelfTabs = $('#shelfTabs');
 shelfTabs.innerHTML = '<i></i>' + SHELVES.map(s => `<button role="tab" aria-controls="shelf" data-id="${s.id}">${s.name}</button>`).join('');
+/* Song clips stream from Apple. One plays at a time. */
+const tune = new Audio(); tune.preload = 'none';
+function hush() { tune.pause(); shelf.querySelectorAll('.playing').forEach(b => { b.classList.remove('playing'); b.setAttribute('aria-pressed', false); }); }
+tune.onended = hush;
+shelf.addEventListener('click', e => {
+  const b = e.target.closest('[data-song]'); if (!b) return;
+  const on = b.classList.contains('playing'); hush(); if (on) return;
+  b.classList.add('playing'); b.setAttribute('aria-pressed', true);
+  tune.src = SONGS[b.dataset.song].src;
+  tune.play().catch(err => { if (err.name !== 'AbortError') { hush(); b.closest('.pick').querySelector('.clip span').textContent = 'The clip can’t play here'; } });
+});
 function stock(id) {
+  hush();
   const s = SHELVES.find(x => x.id === id);
   pick(shelfTabs, id);
   shelf.className = s.square ? 'square' : '';
-  shelf.innerHTML = s.items.map((f, i) => `<article class="pick" style="--i:${i}"><div class="art"><span>${f[0]}</span><img src="img/art/${f[3]}.jpg" alt="${s.square ? 'Cover of' : 'Poster for'} ${f[0]}" loading="lazy"></div>
-    <h3>${f[0]}</h3><small>${f[2] ? f[2] + ', ' : ''}${f[1]}</small>${f[4] ? `<p>${f[4]}</p>` : ''}</article>`).join('');
+  shelf.innerHTML = s.items.map((f, i) => `<article class="pick" style="--i:${i}">${SONGS[f[3]] ? `<button class="art" data-song="${f[3]}" aria-pressed="false" aria-label="Play a clip of ${SONGS[f[3]].song} from ${f[0]}">` : '<div class="art">'}<span>${f[0]}</span><img src="img/art/${f[3]}.jpg" alt="${s.square ? 'Cover of' : 'Poster for'} ${f[0]}" loading="lazy">${SONGS[f[3]] ? '<em aria-hidden="true"></em></button>' : '</div>'}
+    <h3>${f[0]}</h3><small>${f[2] ? f[2] + ', ' : ''}${f[1]}</small>${f[4] ? `<p>${f[4]}</p>` : ''}${SONGS[f[3]] ? `<p class="clip"><span>${SONGS[f[3]].song}</span><a href="${SONGS[f[3]].url}" target="_blank" rel="noopener">Apple Music</a></p>` : ''}</article>`).join('');
   shelf.querySelectorAll('img').forEach(i => { i.onerror = () => i.remove(); });
   shelf.scrollLeft = 0;
 }

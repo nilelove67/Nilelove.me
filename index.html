@@ -21,7 +21,7 @@
   <a class="logo" href="#top">Nile Love</a>
   <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
   <nav id="links"><a href="#people">People</a><a href="#work">Strengths</a><a href="#career">Career</a><a href="#projects">Projects</a><a href="#track">Track</a><a href="#life">Off the clock</a><a href="#contact">Contact</a></nav>
-  <i class="tape" aria-hidden="true"></i>
+  <div class="lane-bar" aria-hidden="true"><i class="tape"></i><svg id="runner"></svg></div>
 </header>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="person" viewBox="0 0 40 60"><circle cx="20" cy="13" r="10"/><path d="M3 58V44a17 15 0 0 1 34 0V58Z"/></symbol></svg>
@@ -30,23 +30,36 @@
   <div class="say">
     <h1>Nile<br>Love</h1>
     <p>I lead a night shift of 130 to 190 associates at Amazon and train the people who go on to lead their own teams. I bring an MBA and a marketing background to the work.</p>
-    <div class="cta"><a class="btn" href="#work">See what I bring</a><a class="btn line" href="#contact">Get in touch</a></div>
+    <div class="cta"><a class="btn" href="#work">See what I bring</a><button class="btn line" data-quick>30-second version</button><a class="btn line" href="#contact">Get in touch</a></div>
   </div>
   <img src="img/jump.jpg" width="874" height="1311" alt="Nile Love in mid-air during a long jump at the 2025 NE10 Championship, wearing a yellow New Haven singlet">
 </section>
 
-<section class="pit" aria-label="Animation of Nile's personal best long jump, 7.46 meters">
+<section class="pit" id="pit" aria-label="Animation of Nile's personal best long jump, 7.46 meters">
   <svg id="scene" aria-hidden="true"></svg>
-  <div class="call"><p><b id="dist">7.46 m</b><span>Personal best, April 2025</span></p><button class="btn" id="again">Jump again</button></div>
+  <div class="call"><p><b id="dist">7.46 m</b><span>Personal best, April 2025</span></p><button class="btn" id="again">Jump again</button><button class="btn dark" id="play">Beat my jump</button></div>
+  <div id="game" hidden>
+    <p id="say" aria-live="polite"></p>
+    <div class="speed" aria-hidden="true"><i></i></div>
+    <div class="keys"><button class="btn dark" id="run">Run</button><button class="btn" id="leap">Jump</button><button id="quit">Stop playing</button></div>
+  </div>
 </section>
 
 <section id="people" class="people">
   <div class="wrap">
     <h2>I help people move up</h2>
     <p class="lede">The part of my job at Amazon I put the most into is getting people ready for their next role.</p>
-    <div id="steps"></div>
+    <div id="tree"></div>
+    <div id="branch" aria-live="polite"></div>
     <p class="key"><svg viewBox="0 0 40 60" aria-hidden="true"><use href="#person"/></svg>Outlined figures are still in progress</p>
     <div id="awards"></div>
+  </div>
+</section>
+
+<section id="shift" class="shift" aria-label="A night on my shift">
+  <div class="stage">
+    <canvas id="crew" aria-hidden="true"></canvas>
+    <div class="wrap"><h2>A night on my shift</h2><div id="scenes"></div><div class="reel"><button class="btn" id="roll">Play the night</button><div class="pills" id="reel" role="group" aria-label="Choose a part of the night"></div></div><p class="crewnote">Each figure is one person. Pale ones join on the biggest nights.</p></div>
   </div>
 </section>
 
@@ -134,7 +147,9 @@
 </footer>
 
 <dialog id="sheet"><button id="shut" aria-label="Close">Close</button><div id="body"></div></dialog>
+<dialog id="quick" aria-label="Nile Love in 30 seconds"></dialog>
 <script src="content.js"></script>
 <script src="main.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
