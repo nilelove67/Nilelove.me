@@ -35,11 +35,26 @@ const LENSES = [
   skills:['Go-to-market strategy','Google Ads and SEM','Market research','Segmentation','Email campaigns','A/B testing']}
 ];
 
-/* The people section. "open" is how many are still in progress and drawn as outlines. */
+/* The leadership tree. "open" is how many are still in progress and drawn as outlines. */
 const PEOPLE = [
- {n:3, open:3, title:'Process guides', text:'Coached to apply and interview for process assistant. The process is still under way.'},
- {n:2, open:0, title:'Process assistants', text:'Trained in the role that supports the area manager and keeps the shift running.'},
- {n:4, open:1, title:'Area managers', text:'Three trained and a fourth under way. Two of them hold a more senior level than mine.'}
+ {n:3, open:3, title:'process guides', text:'Three are applying and interviewing for process assistant. The process is still under way.', help:'I wrote a 30-day development plan and coach them through the application and the interview.'},
+ {n:2, open:0, title:'process assistants', text:'Both trained in the role that supports the area manager and keeps the shift running.', help:'I put the responsibilities of the role in writing, then built a coaching guide and a daily tracker around them.'},
+ {n:4, open:1, title:'area managers', text:'Three are trained and a fourth is under way. Two of them hold a more senior level than mine.', help:'I mentor newly hired managers as they learn to lead teams of their own.'}
+];
+/* A night on shift: button, title and caption for each scene. */
+const SHIFT = [
+ ['Start','Everyone in one place','We start together: the plan for the night, safety, and who is working where.'],
+ ['Floor','The right person in each spot','I place people where the work needs them. A tool I built shows who is trained for each specialized role.'],
+ ['Coaching','Coaching beside the work','I walk the floor, coach in the moment and clear whatever is in someone’s way.'],
+ ['Handoff','A clean handoff at sunrise','The next team gets a clear picture: what is done, what is still open, and whose work deserves a thank-you.']
+];
+/* Put the resume file next to index.html and write its name here. The button appears by itself. */
+const RESUME = 'Nile-Love-Resume.pdf';
+const FACTS = [
+ ['130 to 190','associates on a typical night'],
+ ['9','people coached toward their next role'],
+ ['MBA','in Strategic Leadership, 3.97 GPA, with a BBA in Marketing'],
+ ['2','Amazon awards in my first seven months']
 ];
 const AWARDS = [
  {name:'Nile Runs Deep Award', when:'November 2026', text:'Presented for engaging with people on the floor, driving Career Week and supporting desk office hours, so that associates know what is available to them. The certificate thanks me for being “the true embodiment of a people leader.”'},
@@ -49,6 +64,9 @@ const AWARDS = [
 const JOBS = [
  {role:'Area Manager',org:'Amazon, Rochester, New York',from:'2026-05',to:'',note:'I lead a night shift of typically 130 to 190 associates in a fulfillment center.',points:[
   'Coach associates in real time to meet daily productivity, quality and safety goals',
+  'Plan staffing, place associates where they have the most impact, and track labor cost every night',
+  'Work with other departments in the building so every shift runs on one plan',
+  'Interview candidates as a trained interviewer and support hiring',
   'Hold the team to clear standards, address performance gaps and recognize strong contributors',
   'Spot high-potential associates and develop them into leadership and specialized roles',
   'Train and mentor newly hired managers to lead their own teams',
@@ -80,6 +98,7 @@ const JOBS = [
 const PROJECTS = [
  {
   "id": "trufru",
+  "story": ["TruFru leads in frozen fruit covered in chocolate, but healthy snacking is growing fast and strong rivals sit close by: Brookside in exotic fruit, KIND in clean labels.", "I sized the market, compared the rivals, and set the audience, pricing and distribution for two new flavors.", "A full launch plan: a premium price with introductory offers, shelf space through Mars’s retail network, and an online subscription."],
   "title": "TruFru launch plan",
   "line": "A go-to-market plan for two new flavors in the $21B US healthy snack market.",
   "by": "Individual project",
@@ -88,6 +107,7 @@ const PROJECTS = [
  },
  {
   "id": "nycha",
+  "story": ["The housing authority behind more than 400,000 New Yorkers faces a crisis in its funding, its repairs and how decisions get made.", "In a team of three, I helped build one plan across three areas: money, politics and daily living conditions.", "A 20-year roadmap, from emergency funding and a 24/7 repair hotline to a preservation trust and resident boards with a real vote."],
   "title": "NYCHA strategic reform plan",
   "line": "A 20-year roadmap for the housing authority behind 400,000+ New Yorkers.",
   "by": "Team of three",
@@ -96,6 +116,7 @@ const PROJECTS = [
  },
  {
   "id": "ecovision",
+  "story": ["Most sustainable marketing is for show. Brands lack the data to make it personal and believable.", "I shaped a venture concept that groups customers by what they value and ties every claim to evidence of impact.", "A concept with a clear buyer: marketing and sustainability leaders at companies with more than $500M in revenue."],
   "title": "EcoVision",
   "line": "A venture concept for AI-driven marketing aimed at sustainable brands.",
   "by": "Venture concept",
@@ -104,6 +125,7 @@ const PROJECTS = [
  },
  {
   "id": "dollar",
+  "story": ["The dollar fell 11% in the first half of 2025, its worst performance since 1973.", "In a team of five, I helped trace the causes, the turning points and what they mean for global business.", "Tariff tension, weak jobs data and slower growth drove the fall, while the dollar’s share of world reserves slid to about 58%."],
   "title": "The 2025 dollar decline",
   "line": "Why the dollar fell 11% in six months, and what it means for trade.",
   "by": "Team of five",
@@ -112,6 +134,7 @@ const PROJECTS = [
  },
  {
   "id": "km_melissa",
+  "story": ["The best technique lives in feel, which makes it hard to explain and harder to repeat.", "I used knowledge management frameworks to study Melissa Jefferson-Wooden’s 2025 world titles in the 100 m and 200 m.", "Coaching cues became measurable adjustments, and every race taught the next one."],
   "title": "How a sprinter learns",
   "line": "Knowledge management explained through Melissa Jefferson-Wooden's 2025 world titles.",
   "by": "Case study",
@@ -120,6 +143,7 @@ const PROJECTS = [
  },
  {
   "id": "km_snap",
+  "story": ["A government shutdown in 2025 disrupted food benefits for 40 million Americans until a federal court stepped in.", "I looked at it as a knowledge problem: the rules, funding steps and emergency plans existed, but in separate agencies.", "Two recommendations: one shared system across agencies, and crisis playbooks tested in regular drills."],
   "title": "The SNAP crisis",
   "line": "How scattered institutional knowledge disrupted benefits for 40 million Americans.",
   "by": "Case study",
@@ -175,6 +199,32 @@ const PLACES = [
  {name:'Colorado', kind:'state', at:[-105.5,39]},
  {name:'Washington', kind:'state', at:[-122.33,47.6], note:'Seattle, for Amazon’s Leadership Liftoff in July 2026. The furthest west so far.'}
 ];
+
+/* A 30-second clip for each album, streamed from Apple. Albums without a clean track have no clip. */
+const SONGS = {
+ orange: {song:"Thinkin Bout You", url:"https://music.apple.com/us/album/thinkin-bout-you/1440765580?i=1440766128",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7e/a3/11/7ea311f5-790a-84ec-3cae-940f89599e62/mzaf_14067239133136508975.plus.aac.p.m4a"},
+ reading: {song:"Know Yourself", url:"https://music.apple.com/us/album/know-yourself/1440830885?i=1440831291",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/06/47/e4/0647e407-32b5-7a26-18fb-3c972a724c43/mzaf_17459472232357740292.plus.aac.p.m4a"},
+ buckley: {song:"Grace", url:"https://music.apple.com/us/album/grace/1046187510?i=1046187578",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/55/e1/7055e1c1-2523-5892-5156-67a04dfe9f29/mzaf_13450393832761670773.plus.aac.p.m4a"},
+ laufey: {song:"From The Start", url:"https://music.apple.com/us/album/from-the-start/1690607869?i=1690609217",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b1/90/96/b190963f-8e5e-9b41-9eaa-5b0c6a6e187a/mzaf_13234981298659947368.plus.aac.p.m4a"},
+ chet: {song:"My Funny Valentine", url:"https://music.apple.com/us/album/my-funny-valentine/1440864756?i=1440865800",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5d/1d/eb/5d1debb8-aba6-960f-d05d-71ec5352ce82/mzaf_16224671045077102639.plus.aac.p.m4a"},
+ caesar: {song:"Best Part", url:"https://music.apple.com/us/album/best-part-feat-h-e-r/1799080774?i=1799080776",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/e4/4f/52e44f76-2397-114f-e749-ea7b9cd18a3c/mzaf_7907771188147988307.plus.aac.p.m4a"},
+ green: {song:"Let's Stay Together", url:"https://music.apple.com/us/album/lets-stay-together/976362815?i=976362823",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a1/cc/b3/a1ccb365-d4a7-f371-7e6c-c4b745b41acc/mzaf_2282300440028225493.plus.aac.p.m4a"},
+ mj: {song:"Rock with You", url:"https://music.apple.com/us/album/rock-with-you/655260476?i=655261377",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c2/5c/a0/c25ca077-ba0e-1061-a442-18c55cdba0e6/mzaf_5857933602530736116.plus.aac.p.m4a"},
+ apricot: {song:"Happiness", url:"https://music.apple.com/gb/album/happiness/1282018263?i=1282018850",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3f/ea/dd/3feaddfb-e88f-0276-6649-7d1b4ddbc4f4/mzaf_18042750335894053661.plus.aac.p.m4a"},
+ sade: {song:"Smooth Operator", url:"https://music.apple.com/us/album/smooth-operator/211429791?i=211429895",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/65/a7/dd/65a7ddeb-7c77-4238-59f1-a99c08406090/mzaf_12043866415592815824.plus.aac.p.m4a"},
+ firstlight: {song:"September Rain", url:"https://music.apple.com/jp/album/september-rain/41280051?i=41280062",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/59/be/19/59be19d8-3f87-05ea-4578-59a7d72b69f6/mzaf_10970608772950988909.plus.aac.p.m4a"},
+};
 
 /* Shown only when the live ESPN feed can't be reached. */
 const KNICKS = {asOf:'Dec 25, 2026', wins:15, losses:16, 
