@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build your career portfolio</title>
+<meta name="description" content="Tell me about your career and I'll build a portfolio site from it.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c4fc4">
+<link rel="preconnect" href="https://tally.so">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:light;--blue:#1c4fc4;--ink:#0c1836;--sun:#ffc62b;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Archivo,Arial,sans-serif;overflow-x:clip;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+aside{background:var(--blue);color:#fff;position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column}
+.say{padding:clamp(28px,4.4vw,64px) clamp(28px,4.4vw,64px) 0;position:relative;z-index:1}
+.say b{display:block;font-weight:700;margin-bottom:14px}
+h1{font-stretch:125%;font-weight:850;font-size:clamp(38px,4.7vw,76px);line-height:.95;letter-spacing:-.04em;margin:0;text-wrap:balance;min-height:1.9em}
+.say p{font-size:clamp(17px,1.4vw,20px);margin:16px 0 0;max-width:40ch}
+.in h1,.in p{animation:in .5s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+#scene{display:block;overflow:visible;width:100%;flex:1;margin-top:20px;min-height:0}
+main{padding:clamp(20px,3vw,44px) clamp(20px,4.4vw,64px) 60px;min-height:100svh}
+iframe{display:block;width:100%;min-height:480px;border:0}
+.alone{font-size:15px;margin:28px 0 0}.alone a{color:var(--blue)}
+/* The site that builds itself. Pieces start as grey outlines and turn real one form page at a time. */
+#site rect,#site circle,#site path{transition:fill .7s,opacity .5s,transform .7s var(--ease)}
+#site .g{transform-box:fill-box;transform-origin:50% 100%;opacity:0;transform:translateY(18px) scale(.92);transition:opacity .45s,transform .7s var(--ease)}
+#site .g.on{opacity:1;transform:none}
+#site .w{transition:opacity .4s}#site .w.off{opacity:0}
+#site .top{fill:#fff}#site.color .top{fill:#ffc62b}
+#site .dot{fill:#7d8aa8}#site.color .dot{fill:#1c4fc4}
+#site .line{fill:#c5ccda}#site.color .line{fill:#ff9147}
+#site .c1{fill:#d5dae5}#site.color .c1{fill:#1c4fc4}#site .c2{fill:#e2e6ee}#site.color .c2{fill:#ff9147}#site .c3{fill:#d5dae5}#site.color .c3{fill:#0c1836}
+@media(max-width:860px){
+ body{display:block}
+ aside{position:static;height:auto;min-height:0;display:contents}
+ .say{background:var(--blue);padding:26px 20px 12px}
+ .say b{margin-bottom:10px}h1{font-size:clamp(34px,10.4vw,60px);min-height:0}
+ .say p{margin-top:12px}
+ #scene{position:sticky;top:0;z-index:2;height:124px;overflow:hidden;margin:0;background:var(--blue);flex:none}
+ main{padding:20px 20px 48px}
+}
+@media(prefers-reduced-motion:reduce){*,#site *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="say" id="say" aria-live="polite"><b id="count">Step 1 of 7</b><h1 id="head">Let's build your career portfolio</h1><p id="line">Answer the questions and watch a site come together, one step at a time.</p></div>
+  <svg id="scene" aria-hidden="true"></svg>
+</aside>
+<main>
+  <iframe id="form" title="Career portfolio form" src="https://tally.so/embed/o9OZVV?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"></iframe>
+  <p class="alone">Form not loading? <a href="https://tally.so/r/o9OZVV">Open it on its own page</a>.</p>
+</main>
+<script src="https://tally.so/widgets/embed.js" async></script>
+<script>
+{
+const $ = s => document.querySelector(s), svg = $('#scene');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = matchMedia('(max-width:860px)');
+const STEPS = [
+  ["Let's build your career portfolio", 'Answer the questions and watch a site come together, one step at a time.'],
+  ['What should it do for you?', 'The goal decides what people see first.'],
+  ['Now tell me your story', 'Write it the way you would say it. I help you find the words.'],
+  ['Make it look like you', 'Colors, sections, movement. Describe all of it.'],
+  ['Put a face to the name', 'Add your resume, a clear photo and anything worth showing.'],
+  ['Pick your package', 'Your total adds itself up. You pay nothing here.'],
+  ['One last read', 'Check the terms, sign your name and send it.']
+];
+/* A small jointed figure. Angles are degrees from straight down, positive is forward. */
+const vec = (p, a, l) => [p[0] + Math.sin(a * Math.PI / 180) * l, p[1] + Math.cos(a * Math.PI / 180) * l];
+const STAND = { t: 4, aL: 14, fL: 40, aR: -18, fR: 6, hL: 10, kL: 4, hR: -10, kR: -8 };
+const CHEER = { t: 0, aL: 130, fL: 158, aR: -130, fR: -158, hL: 9, kL: 5, hR: -9, kR: -5 };
+const mix = (a, b, p) => { const o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * p; return o; };
+function stride(ph) {
+  const s = Math.sin(ph), leg = q => { const h = 12 + 42 * Math.sin(q); return [h, h - 14 - 82 * Math.max(0, Math.cos(q))]; };
+  const [hL, kL] = leg(ph), [hR, kR] = leg(ph + Math.PI);
+  return { t: 12, aL: -48 * s, fL: -48 * s + 88, aR: 48 * s, fR: 48 * s + 88, hL, kL, hR, kR };
+}
+function man(q, x, ground, u) {
+  const low = Math.max(...['L', 'R'].map(s => vec(vec([0, 0], q['h' + s], 25 * u), q['k' + s], 25 * u)[1])) + 3 * u;
+  const hip = [x, ground - low], neck = vec(hip, 180 - q.t, 30 * u), head = vec(neck, 180 - q.t * .6, 12 * u), sh = vec(hip, 180 - q.t, 27 * u), r = 8.6 * u;
+  const L = (a, b, c, w) => `<path d="M${a.map(n => n.toFixed(1))}L${b.map(n => n.toFixed(1))}" stroke="${c}" stroke-width="${w * u}"/>`;
+  const limb = (s, dark) => {
+    const k = vec(hip, q['h' + s], 25 * u), f = vec(k, q['k' + s], 25 * u), skin = dark ? '#6d3f26' : '#8a5233';
+    return L(hip, k, skin, 9) + L(k, f, skin, 7.5) + L(f, vec(f, q['k' + s] + 78, 8 * u), dark ? '#d9a413' : '#fff', 6) + L(hip, vec(hip, q['h' + s], 14 * u), dark ? '#0c1836' : '#16264f', 12);
+  };
+  const arm = (s, dark) => { const e = vec(sh, q['a' + s], 16 * u), h = vec(e, q['f' + s], 15 * u), c = dark ? '#6d3f26' : '#8a5233'; return L(sh, e, c, 6.5) + L(e, h, c, 5.5) + L(h, vec(h, q['f' + s], u), c, 7); };
+  return `<g stroke-linecap="round" fill="none">${arm('R', 1)}${limb('R', 1)}${limb('L')}${L(hip, sh, '#ffc62b', 14)}${L(sh, neck, '#8a5233', 7)}</g>
+    <g transform="translate(${head[0].toFixed(1)} ${head[1].toFixed(1)}) rotate(${(q.t * .7).toFixed(1)})"><circle r="${r}" fill="#8a5233"/><path d="M${-r} ${-r * .1}A${r} ${r} 0 0 1 ${r * .82} ${-r * .57}L${r * .5} ${-r * .3}Q${-r * .3} ${-r * .55} ${-r * .55} ${r * .15}Z" fill="#17100c"/><circle cx="${r * .5}" cy="${-r * .02}" r="${r * .11}" fill="#17100c"/><path d="M${r * .35} ${r * .45}Q${r * .6} ${r * .55} ${r * .74} ${r * .3}" stroke="#17100c" stroke-width="${r * .12}" fill="none" stroke-linecap="round"/></g>
+    <g stroke-linecap="round" fill="none">${arm('L')}</g>`;
+}
+const bar = (x, y, w, h, cls = '', fill = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(h / 2, 10)}" class="${cls}" ${fill && `fill="${fill}"`}/>`;
+/* 480 by 350 drawing of a portfolio site. data-n is the form page that turns each piece on. */
+const SITE = `<rect x="9" y="12" width="480" height="350" rx="18" fill="#0c1836" opacity=".28"/>
+  <clipPath id="page"><rect width="480" height="350" rx="18"/></clipPath><g clip-path="url(#page)">
+  <rect width="480" height="350" fill="#fff"/><rect class="top" y="38" width="480" height="172"/>
+  <rect width="480" height="38" fill="#0c1836"/><circle cx="22" cy="19" r="5.5" fill="#ff9147"/><circle cx="40" cy="19" r="5.5" fill="#ffc62b"/><circle cx="58" cy="19" r="5.5" fill="#8fb0f5"/>
+  <rect x="130" y="9" width="220" height="20" rx="10" fill="#fff" opacity=".16"/>
+  <g class="w" data-n="2">${bar(26, 74, 216, 26, '', '#e6eaf2')}${bar(26, 108, 150, 26, '', '#e6eaf2')}</g>
+  <g class="w" data-n="4">${bar(26, 236, 428, 5, '', '#e6eaf2')}</g>
+  <g class="w" data-n="6"><circle cx="374" cy="126" r="62" fill="#e6eaf2"/></g>
+  <g class="w" data-n="7">${[26, 172, 318].map(x => `<rect x="${x}" y="282" width="136" height="90" rx="10" fill="#eef1f6"/>`).join('')}</g>
+  <g class="g" data-n="2"><text x="240" y="23.5" text-anchor="middle" font-size="13" font-weight="650" fill="#fff">yourname.com</text>${bar(26, 74, 216, 26, '', '#0c1836')}</g>
+  <g class="g" data-n="3">${bar(26, 108, 150, 26, '', '#0c1836')}${[330, 374, 418].map(x => bar(x, 52, 32, 6, '', '#0c1836')).join('')}${bar(26, 52, 46, 6, '', '#0c1836')}</g>
+  <g class="g" data-n="4">${bar(26, 146, 190, 6, '', '#5b6784')}${bar(26, 158, 160, 6, '', '#5b6784')}<rect class="line" x="26" y="236" width="428" height="5" rx="2.5"/>${[40, 170, 300, 440].map(x => `<circle class="dot" cx="${x}" cy="238.5" r="10"/>${bar(Math.min(x - 14, 404), 256, 50, 6, '', '#5b6784')}`).join('')}</g>
+  <g class="g" data-n="6"><circle cx="374" cy="126" r="62" fill="#1c4fc4"/><clipPath id="face"><circle cx="374" cy="126" r="62"/></clipPath><g clip-path="url(#face)"><path d="M318 200a56 50 0 0 1 112 0Z" fill="#fff"/><path d="M360 134h28v26a14 12 0 0 1-28 0Z" fill="#6d3f26"/><circle cx="374" cy="112" r="27" fill="#8a5233"/><path d="M346 110a28 28 0 0 1 56 0q-10-14-28-14t-28 14Z" fill="#17100c"/><path d="M364 120q10 9 20 0" stroke="#17100c" stroke-width="3" fill="none" stroke-linecap="round"/></g></g>
+  <g class="g" data-n="7">${[['c1', 26], ['c2', 172], ['c3', 318]].map(([c, x]) => `<rect class="${c}" x="${x}" y="282" width="136" height="90" rx="10"/>`).join('')}<circle cx="94" cy="350" r="34" fill="#8fb0f5"/><path d="M190 350l34-40 24 26 16-18 34 40Z" fill="#fff"/><path d="M340 340V318M364 340V306M388 340V324M412 340V298" stroke="#ffc62b" stroke-width="12"/>${bar(26, 174, 108, 24, '', '#1c4fc4')}</g></g>`;
+
+let step = 1, pos = 0, raf, geo;
+function build() {
+  const W = svg.clientWidth, H = svg.clientHeight, phone = small.matches;
+  const gy = H - (phone ? 18 : Math.max(48, H * .11)), s = phone ? 92 / 350 : Math.min((W * .7) / 480, (gy - 24) / 350), u = phone ? .68 : Math.min(1.75, s * 1.35);
+  const sx = W - 480 * s - (phone ? 18 : W * .07);
+  geo = { W, H, gy, u, a: phone ? 24 : 34 * u, b: sx - (phone ? 22 : 8 * u) };
+  if (!phone && geo.b < geo.a + 40) geo.b = sx + 20 * u;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const rows = 3, r = 6 * u, seat = 17 * u, tones = ['#3b6bdb', '#4a79e4', '#2f5fd0', '#5b87ea'], top = gy - 24 * u - rows * 13 * u;
+  let fans = ''; for (let j = 0; j < rows; j++) for (let i = 0; i <= W / seat + 1; i++) fans += `<circle cx="${((i + (j % 2) / 2) * seat).toFixed(1)}" cy="${(top + (j + .6) * 13 * u).toFixed(1)}" r="${r}" fill="${(i * 7 + j * 3) % 23 ? tones[(i * 5 + j) % 4] : '#ffc62b'}"/>`;
+  svg.innerHTML = `<circle cx="${sx + 400 * s}" cy="${gy - (phone ? 90 : 200) * s}" r="${(phone ? 300 : 230) * s}" fill="#ffc62b"/><rect y="${top - 8 * u}" width="${W}" height="${H}" fill="#1845b2"/>${fans}<rect y="${gy - 22 * u}" width="${W}" height="${H}" fill="#143c9b"/>
+    <g transform="translate(${sx} ${gy - 344 * s}) scale(${s})"><g id="site">${SITE}</g></g>
+    <rect y="${gy}" width="${W}" height="${H - gy}" fill="#ff9147"/><path d="M0 ${gy + (H - gy) * .42}H${W}" stroke="#fff" stroke-width="${phone ? 2 : 3}"/><g id="man"></g>`;
+  paint(); draw(null);
+}
+function paint() {
+  const site = $('#site'); site.classList.toggle('color', step >= 5);
+  site.querySelectorAll('.g').forEach(g => g.classList.toggle('on', step >= +g.dataset.n));
+  site.querySelectorAll('.w').forEach(g => g.classList.toggle('off', step >= +g.dataset.n));
+}
+const at = p => geo.a + (geo.b - geo.a) * p;
+function draw(ph) { $('#man').innerHTML = `<ellipse cx="${at(pos)}" cy="${geo.gy + 3}" rx="${18 * geo.u}" ry="${2.6 * geo.u}" fill="#0c1836" opacity=".25"/>${man(ph === null ? (step === 7 ? CHEER : STAND) : stride(ph), at(pos), geo.gy, geo.u)}`; }
+function run() {
+  cancelAnimationFrame(raf); const from = pos, to = (step - 1) / 6, t0 = performance.now(), T = 1100;
+  if (calm || from === to) { pos = to; return draw(null); }
+  const tick = n => { const p = Math.min(1, (n - t0) / T); pos = from + (to - from) * (p * p * (3 - 2 * p)); draw(p < 1 ? p * 16 : null); if (p < 1) raf = requestAnimationFrame(tick); };
+  raf = requestAnimationFrame(tick);
+}
+function go(n) {
+  n = Math.min(7, Math.max(1, n)); if (n === step) return; step = n;
+  const say = $('#say'); say.classList.remove('in'); void say.offsetWidth; say.classList.add('in');
+  $('#count').textContent = `Step ${n} of 7`; $('#head').textContent = STEPS[n - 1][0]; $('#line').textContent = STEPS[n - 1][1];
+  paint(); run();
+  /* Tally focuses the first question, which scrolls past the step title, so go back up afterwards. */
+  const up = () => scrollTo(0, 0); up(); const later = [200, 500, 900].map(ms => setTimeout(up, ms));
+  for (const k of ['wheel', 'touchstart', 'keydown']) addEventListener(k, () => later.forEach(clearTimeout), { once: true, passive: true });
+}
+/* Tally tells this page which form page is open and when the form is sent. */
+addEventListener('message', e => {
+  if (e.origin !== 'https://tally.so' || typeof e.data !== 'string' || !e.data.includes('Tally.')) return;
+  let m; try { m = JSON.parse(e.data); } catch { return; }
+  if (m.event === 'Tally.FormPageView') go(m.payload.page);
+  if (m.event === 'Tally.FormSubmitted') location.href = '../thanks/';
+});
+build();
+new ResizeObserver(build).observe(svg);
+}
+</script>
+</body>
+</html>
