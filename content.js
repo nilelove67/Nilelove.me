@@ -164,7 +164,9 @@ const SHELVES = [
   ['The Perks of Being a Wallflower',2012,'Stephen Chbosky','wallflower','Rare film that actually understands what it feels like to be young and lost.'],
   ['Forrest Gump',1994,'Robert Zemeckis','gump','A reminder that showing up and moving forward is its own kind of greatness.'],
   ['Parasite',2019,'Bong Joon-ho','parasite','The most complete film of the last decade. Every rewatch reveals something new.'],
-  ['Goodfellas',1990,'Martin Scorsese','goodfellas','Scorsese twice on this list. The Copacabana tracking shot never gets old.']]},
+  ['Goodfellas',1990,'Martin Scorsese','goodfellas','Scorsese twice on this list. The Copacabana tracking shot never gets old.'],
+  ['Demolition',2015,'Jean-Marc Vallée','demolition'],['Interstellar',2014,'Christopher Nolan','interstellar'],['The Prestige',2006,'Christopher Nolan','prestige'],
+  ['Oldboy',2003,'Park Chan-wook','oldboy'],['Ponyo',2008,'Hayao Miyazaki','ponyo'],['Life of Pi',2012,'Ang Lee','pi'],['Django Unchained',2012,'Quentin Tarantino','django']]},
  {id:'anime', name:'Anime', items:[
   ['Attack on Titan',2013,'','aot'],['Code Geass',2006,'','geass'],['Hunter x Hunter',2011,'','hxh'],['Vinland Saga',2019,'','vinland'],
   ['Fullmetal Alchemist: Brotherhood',2009,'','fma'],['Jujutsu Kaisen',2020,'','jjk'],['Death Note',2006,'','deathnote'],['Erased',2016,'','erased']]},
@@ -174,7 +176,8 @@ const SHELVES = [
  {id:'music', name:'Music', square:1, items:[
   ['Yeezus',2013,'Kanye West','yeezus'],['Channel Orange',2012,'Frank Ocean','orange'],['Grace',1994,'Jeff Buckley','buckley'],['Diamond Life',1984,'Sade','sade'],['Bewitched',2023,'Laufey','laufey'],
   ['Apricot Princess',2017,'Rex Orange County','apricot'],['First Light',1981,'Makoto Matsushita','firstlight'],['Off the Wall',1979,'Michael Jackson','mj'],["Let's Stay Together",1972,'Al Green','green'],
-  ['Chet Baker Sings',1954,'Chet Baker','chet'],["If You're Reading This It's Too Late",2015,'Drake','reading'],['Freudian',2017,'Daniel Caesar','caesar']]}
+  ['Chet Baker Sings',1954,'Chet Baker','chet'],["If You're Reading This It's Too Late",2015,'Drake','reading'],['Freudian',2017,'Daniel Caesar','caesar'],
+  ['30',2021,'Adele','adele'],['Malcolm Todd',2025,'Malcolm Todd','malcolm'],['Continuum',2006,'John Mayer','mayer'],['Lamp Genso',2008,'Lamp','lamp']]}
 ];
 
 /* The globe: name, area, longitude, latitude, and a note if there is one.
@@ -200,30 +203,38 @@ const PLACES = [
  {name:'Washington', kind:'state', at:[-122.33,47.6], note:'Seattle, for Amazon’s Leadership Liftoff in July 2026. The furthest west so far.'}
 ];
 
-/* A 30-second clip for each album, streamed from Apple. Albums without a clean track have no clip. */
+/* A 30-second clip for each album, streamed from Apple. An album with no entry here has no clip. */
 const SONGS = {
  orange: {song:"Thinkin Bout You", url:"https://music.apple.com/us/album/thinkin-bout-you/1440765580?i=1440766128",
   src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7e/a3/11/7ea311f5-790a-84ec-3cae-940f89599e62/mzaf_14067239133136508975.plus.aac.p.m4a"},
  reading: {song:"Know Yourself", url:"https://music.apple.com/us/album/know-yourself/1440830885?i=1440831291",
   src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/06/47/e4/0647e407-32b5-7a26-18fb-3c972a724c43/mzaf_17459472232357740292.plus.aac.p.m4a"},
- buckley: {song:"Grace", url:"https://music.apple.com/us/album/grace/1046187510?i=1046187578",
-  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/55/e1/7055e1c1-2523-5892-5156-67a04dfe9f29/mzaf_13450393832761670773.plus.aac.p.m4a"},
+ buckley: {song:"Lilac Wine", url:"https://music.apple.com/us/album/lilac-wine/1046187510?i=1046187581",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/49/59/89/49598934-1fd9-a218-f6e0-080f677e2980/mzaf_14844478689984034018.plus.aac.p.m4a"},
  laufey: {song:"From The Start", url:"https://music.apple.com/us/album/from-the-start/1690607869?i=1690609217",
   src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b1/90/96/b190963f-8e5e-9b41-9eaa-5b0c6a6e187a/mzaf_13234981298659947368.plus.aac.p.m4a"},
  chet: {song:"My Funny Valentine", url:"https://music.apple.com/us/album/my-funny-valentine/1440864756?i=1440865800",
   src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5d/1d/eb/5d1debb8-aba6-960f-d05d-71ec5352ce82/mzaf_16224671045077102639.plus.aac.p.m4a"},
- caesar: {song:"Best Part", url:"https://music.apple.com/us/album/best-part-feat-h-e-r/1799080774?i=1799080776",
-  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/e4/4f/52e44f76-2397-114f-e749-ea7b9cd18a3c/mzaf_7907771188147988307.plus.aac.p.m4a"},
+ caesar: {song:"Loose", url:"https://music.apple.com/us/album/loose/1799080774?i=1799080780",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3c/52/17/3c52172e-26b0-7f7f-acb7-b36d7d81fe34/mzaf_10779915366735586406.plus.aac.p.m4a"},
  green: {song:"Let's Stay Together", url:"https://music.apple.com/us/album/lets-stay-together/976362815?i=976362823",
   src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a1/cc/b3/a1ccb365-d4a7-f371-7e6c-c4b745b41acc/mzaf_2282300440028225493.plus.aac.p.m4a"},
  mj: {song:"Rock with You", url:"https://music.apple.com/us/album/rock-with-you/655260476?i=655261377",
   src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c2/5c/a0/c25ca077-ba0e-1061-a442-18c55cdba0e6/mzaf_5857933602530736116.plus.aac.p.m4a"},
- apricot: {song:"Happiness", url:"https://music.apple.com/gb/album/happiness/1282018263?i=1282018850",
-  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3f/ea/dd/3feaddfb-e88f-0276-6649-7d1b4ddbc4f4/mzaf_18042750335894053661.plus.aac.p.m4a"},
+ apricot: {song:"Apricot Princess", url:"https://music.apple.com/gb/album/apricot-princess/1282018263?i=1282018582",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/2c/1f/a32c1f59-4e5f-8c24-f6a8-40fa50ca3d8d/mzaf_14568912594868917639.plus.aac.p.m4a"},
  sade: {song:"Smooth Operator", url:"https://music.apple.com/us/album/smooth-operator/211429791?i=211429895",
   src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/65/a7/dd/65a7ddeb-7c77-4238-59f1-a99c08406090/mzaf_12043866415592815824.plus.aac.p.m4a"},
  firstlight: {song:"September Rain", url:"https://music.apple.com/jp/album/september-rain/41280051?i=41280062",
   src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/59/be/19/59be19d8-3f87-05ea-4578-59a7d72b69f6/mzaf_10970608772950988909.plus.aac.p.m4a"},
+ adele: {song:"Easy On Me", url:"https://music.apple.com/us/album/easy-on-me/1590035691?i=1590036021",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4c/08/30/4c08305e-0556-30a1-d1ba-2f916b56d62c/mzaf_10419822985277809788.plus.aac.p.m4a"},
+ malcolm: {song:"Walk to Class", url:"https://music.apple.com/us/album/walk-to-class/1797866833?i=1797867066",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/74/5c/a7/745ca7c8-8241-9322-46b2-50e04710456c/mzaf_17406350031967820964.plus.aac.p.m4a"},
+ mayer: {song:"I'm Gonna Find Another You", url:"https://music.apple.com/us/album/im-gonna-find-another-you/184335550?i=184335953",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/35/8c/48/358c4806-145f-3d90-d5ba-8d503a6fd01a/mzaf_9643205257188806340.plus.aac.p.m4a"},
+ lamp: {song:"Yume Utsutsu", url:"https://music.apple.com/us/album/yume-utsutsu/297101313?i=297101322",
+  src:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2a/93/0c/2a930ccb-e34c-9059-f21c-7b1c3d41995c/mzaf_11712324716601193540.plus.aac.p.m4a"},
 };
 
 /* Shown only when the live ESPN feed can't be reached. */
