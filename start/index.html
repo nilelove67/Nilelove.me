@@ -13,7 +13,7 @@
 <style>
 :root{color-scheme:light;--blue:#1c4fc4;--ink:#0c1836;--sun:#ffc62b;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Archivo,Arial,sans-serif;overflow-x:clip;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+body{margin:0;background:#f3ece4;color:var(--ink);font:17px/1.5 Archivo,Arial,sans-serif;overflow-x:clip;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
 aside{background:var(--blue);color:#fff;position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column}
 .say{padding:clamp(28px,4.4vw,64px) clamp(28px,4.4vw,64px) 0;position:relative;z-index:1}
 .say b{display:block;font-weight:700;margin-bottom:14px}
@@ -48,7 +48,7 @@ iframe{display:block;width:100%;min-height:480px;border:0}
 </head>
 <body>
 <aside>
-  <div class="say" id="say" aria-live="polite"><b id="count">Step 1 of 7</b><h1 id="head">Let's build your career portfolio</h1><p id="line">Answer the questions and watch a site come together, one step at a time.</p></div>
+  <div class="say" id="say" aria-live="polite"><b id="count">Step 1 of 8</b><h1 id="head">Let's build your career portfolio</h1><p id="line">Answer the questions and watch a site come together, one step at a time.</p></div>
   <svg id="scene" aria-hidden="true"></svg>
 </aside>
 <main>
@@ -66,6 +66,7 @@ const STEPS = [
   ['Now tell me your story', 'Write it the way you would say it. I help you find the words.'],
   ['Make it look like you', 'Colors, sections, movement. Describe all of it.'],
   ['Put a face to the name', 'Add your resume, a clear photo and anything worth showing.'],
+  ['Give your site a home', 'It lives in a free GitHub account that belongs to you.'],
   ['Pick your package', 'Your total adds itself up. You pay nothing here.'],
   ['One last read', 'Check the terms, sign your name and send it.']
 ];
@@ -107,7 +108,8 @@ const SITE = `<rect x="9" y="12" width="480" height="350" rx="18" fill="#0c1836"
   <g class="g" data-n="3">${bar(26, 108, 150, 26, '', '#0c1836')}${[330, 374, 418].map(x => bar(x, 52, 32, 6, '', '#0c1836')).join('')}${bar(26, 52, 46, 6, '', '#0c1836')}</g>
   <g class="g" data-n="4">${bar(26, 146, 190, 6, '', '#5b6784')}${bar(26, 158, 160, 6, '', '#5b6784')}<rect class="line" x="26" y="236" width="428" height="5" rx="2.5"/>${[40, 170, 300, 440].map(x => `<circle class="dot" cx="${x}" cy="238.5" r="10"/>${bar(Math.min(x - 14, 404), 256, 50, 6, '', '#5b6784')}`).join('')}</g>
   <g class="g" data-n="6"><circle cx="374" cy="126" r="62" fill="#1c4fc4"/><clipPath id="face"><circle cx="374" cy="126" r="62"/></clipPath><g clip-path="url(#face)"><path d="M318 200a56 50 0 0 1 112 0Z" fill="#fff"/><path d="M360 134h28v26a14 12 0 0 1-28 0Z" fill="#6d3f26"/><circle cx="374" cy="112" r="27" fill="#8a5233"/><path d="M346 110a28 28 0 0 1 56 0q-10-14-28-14t-28 14Z" fill="#17100c"/><path d="M364 120q10 9 20 0" stroke="#17100c" stroke-width="3" fill="none" stroke-linecap="round"/></g></g>
-  <g class="g" data-n="7">${[['c1', 26], ['c2', 172], ['c3', 318]].map(([c, x]) => `<rect class="${c}" x="${x}" y="282" width="136" height="90" rx="10"/>`).join('')}<circle cx="94" cy="350" r="34" fill="#8fb0f5"/><path d="M190 350l34-40 24 26 16-18 34 40Z" fill="#fff"/><path d="M340 340V318M364 340V306M388 340V324M412 340V298" stroke="#ffc62b" stroke-width="12"/>${bar(26, 174, 108, 24, '', '#1c4fc4')}</g></g>`;
+  <g class="g" data-n="7">${[['c1', 26], ['c2', 172], ['c3', 318]].map(([c, x]) => `<rect class="${c}" x="${x}" y="282" width="136" height="90" rx="10"/>`).join('')}<circle cx="94" cy="350" r="34" fill="#8fb0f5"/><path d="M190 350l34-40 24 26 16-18 34 40Z" fill="#fff"/><path d="M340 340V318M364 340V306M388 340V324M412 340V298" stroke="#ffc62b" stroke-width="12"/></g>
+  <g class="g" data-n="8">${bar(26, 174, 108, 24, '', '#1c4fc4')}</g></g>`;
 
 let step = 1, pos = 0, raf, geo;
 function build() {
@@ -130,17 +132,17 @@ function paint() {
   site.querySelectorAll('.w').forEach(g => g.classList.toggle('off', step >= +g.dataset.n));
 }
 const at = p => geo.a + (geo.b - geo.a) * p;
-function draw(ph) { $('#man').innerHTML = `<ellipse cx="${at(pos)}" cy="${geo.gy + 3}" rx="${18 * geo.u}" ry="${2.6 * geo.u}" fill="#0c1836" opacity=".25"/>${man(ph === null ? (step === 7 ? CHEER : STAND) : stride(ph), at(pos), geo.gy, geo.u)}`; }
+function draw(ph) { $('#man').innerHTML = `<ellipse cx="${at(pos)}" cy="${geo.gy + 3}" rx="${18 * geo.u}" ry="${2.6 * geo.u}" fill="#0c1836" opacity=".25"/>${man(ph === null ? (step === 8 ? CHEER : STAND) : stride(ph), at(pos), geo.gy, geo.u)}`; }
 function run() {
-  cancelAnimationFrame(raf); const from = pos, to = (step - 1) / 6, t0 = performance.now(), T = 1100;
+  cancelAnimationFrame(raf); const from = pos, to = (step - 1) / 7, t0 = performance.now(), T = 1100;
   if (calm || from === to) { pos = to; return draw(null); }
   const tick = n => { const p = Math.min(1, (n - t0) / T); pos = from + (to - from) * (p * p * (3 - 2 * p)); draw(p < 1 ? p * 16 : null); if (p < 1) raf = requestAnimationFrame(tick); };
   raf = requestAnimationFrame(tick);
 }
 function go(n) {
-  n = Math.min(7, Math.max(1, n)); if (n === step) return; step = n;
+  n = Math.min(8, Math.max(1, n)); if (n === step) return; step = n;
   const say = $('#say'); say.classList.remove('in'); void say.offsetWidth; say.classList.add('in');
-  $('#count').textContent = `Step ${n} of 7`; $('#head').textContent = STEPS[n - 1][0]; $('#line').textContent = STEPS[n - 1][1];
+  $('#count').textContent = `Step ${n} of 8`; $('#head').textContent = STEPS[n - 1][0]; $('#line').textContent = STEPS[n - 1][1];
   paint(); run();
   /* Tally focuses the first question, which scrolls past the step title, so go back up afterwards. */
   const up = () => scrollTo(0, 0); up(); const later = [200, 500, 900].map(ms => setTimeout(up, ms));
