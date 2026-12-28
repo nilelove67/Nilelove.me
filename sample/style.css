@@ -53,7 +53,8 @@ h1 span{display:block}
 .plain li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:8px 32px;padding:24px 0;border-top:2px solid var(--ink)}
 .when{font:750 20px/1.2 Anybody,Arial,sans-serif;color:#b8234c}
 .where{font-weight:650;margin:4px 0 8px}
-.school{border-top:2px solid var(--ink);padding-top:22px}
+.nb{white-space:nowrap}
+.school{max-width:none;border-top:2px solid var(--ink);padding-top:22px}
 
 .moving{background:#ffd9a0;padding-top:clamp(56px,8vw,110px)}
 .moving h2+p{font-size:19px;margin-top:14px}
