@@ -85,6 +85,7 @@ plots.forEach(p => p.addEventListener('click', () => {
 }));
 go.addEventListener('click', () => {
   playing = true; saved = soaked = 0; tally();
+  box.scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
   box.classList.add('live'); go.disabled = true; go.textContent = 'Playing';
   plots.forEach(p => { p.className = ''; p.disabled = false; });
   for (let t = 400, gap = 1150; t < 18500; t += gap, gap = Math.max(620, gap - 32)) later(cloud, t);
